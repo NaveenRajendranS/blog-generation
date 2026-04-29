@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlogForge AI — Content Analyzer</title>
+    <meta name="description" content="Paste any blog content and instantly get QC scores across SEO, AEO, GEO, and AIO dimensions.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+<div class="app-wrapper">
+
+    <!-- ── Header Bar ───────────────────────────────────────────── -->
+    <header class="topbar">
+        <div class="topbar__brand">
+            <svg class="topbar__logo" width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#6366f1"/>
+                <path d="M2 17L12 22L22 17" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 12L12 17L22 12" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div>
+                <div class="topbar__title">BlogForge AI</div>
+                <div class="topbar__subtitle">Content Analyzer</div>
+            </div>
+        </div>
+        <div class="topbar__actions">
+            <button class="btn btn--ghost btn--sm" id="btn-edit-prompts">✏️ Edit Prompts</button>
+        </div>
+    </header>
+
+    <!-- ── Main Content ─────────────────────────────────────────── -->
+    <main class="page">
+        <div class="page__header">
+            <h1 class="page__title">Analyze Your Content</h1>
+            <p class="page__desc">Paste blog text or an image below to score it across <strong>SEO</strong>, <strong>AEO</strong>, <strong>GEO</strong>, and <strong>AIO</strong> dimensions.</p>
+        </div>
+
+        <div class="grid grid--2col">
+
+            <!-- ── Left: Input Panel ─────────────────────────────── -->
+            <div class="stack">
+
+                <!-- Blog Content Input -->
+                <div class="card">
+                    <h2 class="card__title">📝 Blog Content</h2>
+                    <div class="form-group">
+                        <label class="label">Paste text or an image (Ctrl+V)</label>
+                        <!-- Image paste area -->
+                        <div class="image-paste-area" id="image-paste-area" tabindex="0">
+                            <input type="file" id="image-file-input" accept="image/*" style="display:none;">
+                            <div class="image-paste-area__hint" id="image-paste-hint">
+                                <span class="image-paste-area__icon">📷</span>
+                                <span>Click to upload or <kbd>Ctrl+V</kbd> to paste an image</span>
+                            </div>
+                            <img id="pasted-image-preview" class="image-paste-area__preview" alt="Pasted image preview">
+                            <button class="image-paste-area__clear" id="btn-clear-image" title="Remove image">✕</button>
+                        </div>
+                        <textarea id="analyze-content" class="textarea" rows="14"
+                            placeholder="# My Blog Title
+
+## Introduction
+Paste the full blog content here..."></textarea>
+                        <div class="char-counter"><span id="analyze-char-count">0 characters</span></div>
+                    </div>
+                </div>
+
+                <!-- Evaluation Context -->
+                <div class="card">
+                    <h2 class="card__title">🔑 Evaluation Context</h2>
+                    <div class="form-group">
+                        <label class="label" for="analyze-keyword">Primary Keyword (optional)</label>
+                        <input id="analyze-keyword" type="text" class="input"
+                            placeholder="e.g. content marketing strategy">
+                    </div>
+                    <div class="form-group">
+                        <label class="label">QC Dimension Weights</label>
+                        <div class="weights-grid">
+                            <div class="weight-item">
+                                <label class="weight-label">SEO</label>
+                                <input id="analyze-weight-seo" type="number" class="input weight-input" value="1.0" min="0" max="2" step="0.1">
+                            </div>
+                            <div class="weight-item">
+                                <label class="weight-label">AEO</label>
+                                <input id="analyze-weight-aeo" type="number" class="input weight-input" value="1.0" min="0" max="2" step="0.1">
+                            </div>
+                            <div class="weight-item">
+                                <label class="weight-label">GEO</label>
+                                <input id="analyze-weight-geo" type="number" class="input weight-input" value="1.0" min="0" max="2" step="0.1">
+                            </div>
+                            <div class="weight-item">
+                                <label class="weight-label">AIO</label>
+                                <input id="analyze-weight-aio" type="number" class="input weight-input" value="1.0" min="0" max="2" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analyze Button -->
+                <div class="action-row">
+                    <button id="btn-analyze" class="btn btn--primary btn--lg btn--full">
+                        <span class="btn__icon">🔍</span> Analyze Content
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── Right: Results Panel ──────────────────────────── -->
+            <div class="stack">
+
+                <!-- Placeholder (shown before analysis) -->
+                <div class="card analyze-placeholder" id="analyze-placeholder-panel">
+                    <div class="analyze-placeholder__icon">🔍</div>
+                    <h3 class="analyze-placeholder__title">Ready to Analyze</h3>
+                    <p class="analyze-placeholder__desc">Paste your blog content on the left and click <strong>Analyze Content</strong> to get a full QC score breakdown.</p>
+                </div>
+
+                <!-- Results (hidden until analysis) -->
+                <div id="analyze-results-panel" class="stack" style="display:none;">
+
+                    <!-- Re-generate Button -->
+                    <button id="btn-regenerate" class="btn btn--accent btn--lg btn--full">
+                        ✨ Re-generate for Perfect Score
+                    </button>
+
+                    <!-- Regenerated Blog Preview -->
+                    <div class="card" id="analyze-regenerated-card" style="display:none;">
+                        <h2 class="card__title">✨ Re-generated Blog</h2>
+                        <div class="card__actions">
+                            <button id="btn-analyze-copy-md" class="btn btn--secondary btn--sm">📋 Copy Markdown</button>
+                        </div>
+                        <div class="blog-preview" id="analyze-regenerated-preview" style="max-height: 400px; overflow-y: auto;"></div>
+                    </div>
+
+                    <!-- Overall Score -->
+                    <div class="card">
+                        <h2 class="card__title">🏆 Overall QC Score</h2>
+                        <div class="final-score">
+                            <svg class="gauge gauge--lg" viewBox="0 0 160 160">
+                                <circle class="gauge__track" cx="80" cy="80" r="70" fill="none" stroke-width="10"/>
+                                <circle id="analyze-gauge-fill" class="gauge__fill" cx="80" cy="80" r="70"
+                                    fill="none" stroke-width="10"
+                                    stroke-dasharray="439.8" stroke-dashoffset="439.8"
+                                    transform="rotate(-90 80 80)"/>
+                            </svg>
+                            <div class="final-score__center">
+                                <div class="final-score__value" id="analyze-score-value">—</div>
+                                <div class="final-score__label">/ 10</div>
+                            </div>
+                        </div>
+                        <div id="analyze-overall-assessment" class="analyze-assessment"></div>
+                    </div>
+
+                    <!-- Dimension Scores -->
+                    <div class="card">
+                        <h2 class="card__title">📊 Dimension Scores</h2>
+                        <div class="score-bars">
+                            <div class="score-bar" data-dim="seo" id="analyze-bar-seo">
+                                <div class="score-bar__label">SEO</div>
+                                <div class="score-bar__track"><div class="score-bar__fill"></div></div>
+                                <div class="score-bar__val">—</div>
+                            </div>
+                            <div class="score-bar" data-dim="aeo" id="analyze-bar-aeo">
+                                <div class="score-bar__label">AEO</div>
+                                <div class="score-bar__track"><div class="score-bar__fill"></div></div>
+                                <div class="score-bar__val">—</div>
+                            </div>
+                            <div class="score-bar" data-dim="geo" id="analyze-bar-geo">
+                                <div class="score-bar__label">GEO</div>
+                                <div class="score-bar__track"><div class="score-bar__fill"></div></div>
+                                <div class="score-bar__val">—</div>
+                            </div>
+                            <div class="score-bar" data-dim="aio" id="analyze-bar-aio">
+                                <div class="score-bar__label">AIO</div>
+                                <div class="score-bar__track"><div class="score-bar__fill"></div></div>
+                                <div class="score-bar__val">—</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dimension Details (accordion) -->
+                    <div id="analyze-dim-details"></div>
+
+                    <!-- Critical Improvements -->
+                    <div class="card" id="analyze-critical-card" style="display:none;">
+                        <h2 class="card__title">🚨 Critical Improvements</h2>
+                        <ul id="analyze-critical-list" class="improvements-list"></ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ── Prompt Editor Modal ──────────────────────────────────────── -->
+<div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+        <div class="modal__header">
+            <h2 class="modal__title">✏️ Edit Prompts</h2>
+            <button class="modal__close" id="modal-close">✕</button>
+        </div>
+        <div class="modal-tabs">
+            <button class="modal-tab modal-tab--active" data-tab="msp">Master System Prompt</button>
+            <button class="modal-tab" data-tab="qc">QC Evaluation Prompt</button>
+        </div>
+        <div id="modal-tab-msp">
+            <textarea id="prompt-msp" class="textarea textarea--mono" rows="18"
+                placeholder="Loading..."></textarea>
+        </div>
+        <div id="modal-tab-qc" style="display:none;">
+            <textarea id="prompt-qc" class="textarea textarea--mono" rows="18"
+                placeholder="Loading..."></textarea>
+        </div>
+        <div class="modal__footer">
+            <button id="btn-reset-prompts" class="btn btn--ghost">↩️ Reset Defaults</button>
+            <button id="btn-save-prompts" class="btn btn--primary">💾 Save Prompts</button>
+        </div>
+    </div>
+</div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

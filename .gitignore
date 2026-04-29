@@ -1,0 +1,13 @@
+# Environment
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Storage (generated data)
+storage/
+
+# Streamlit secrets (local)
+.streamlit/secrets.toml
